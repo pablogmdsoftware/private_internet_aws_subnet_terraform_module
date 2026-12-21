@@ -28,6 +28,24 @@ resource "aws_internet_gateway" "main" {
     }    
 }
 
+resource "aws_eip" "nat" {
+    domain = "vpc"
+    depends_on = [
+        aws_internet_gateway.main
+    ]
+}
+
+resource "aws_nat_gateway" "nat" {
+    allocation_id = aws_eip.nat.id
+    subnet_id = aws_subnet.private.id
+    tags = {
+        Name = "main-nat-gateway"
+    }
+    depends_on = [
+        aws_internet_gateway.main
+    ]
+}
+
 resource "aws_route_table" "public" {
     vpc_id = aws_vpc.main.id
     route {
